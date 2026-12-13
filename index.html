@@ -1,288 +1,204 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-  <style>
-    /* 样式设置 */
-    .video-grid {
-      display: flex; /* 使用 Flexbox 布局 */
-      flex-wrap: wrap; /* 允许换行 */
-      gap: 1rem; /* 视频之间的间距 */
-      justify-content: center; /* 水平居中 */
-      align-items: center; /* 垂直居中 */
-    }
-
-    .video-item {
-      flex: 1 1 90%; /* 每个视频占父容器 50% 宽度（根据屏幕大小调整） */
-      max-width: 90%; /* 确保宽度不会超过 50% */
-      box-sizing: border-box; /* 包括 padding 和边框在内的宽度计算 */
-    }
-    video {
-      width: 100%; /* 视频填满父容器 */
-      outline: none; /* 移除默认的焦点样式 */
-    }
-    video::-webkit-media-controls {
-      display: none !important; /* 隐藏进度栏 */
-    }
-    video::-moz-media-controls {
-      display: none !important; /* 隐藏进度栏 */
-    }
-    video::-ms-media-controls {
-      display: none !important; /* 隐藏进度栏 */
-    }
-
-    
-  </style>
   <meta charset="utf-8">
-  <meta name="description"
-        content="Global Vectorized High-Definition Map Construction via History Map Tracking.">
-  <meta name="keywords" content="Online HD map construction, vectorized representation, autonomous driving">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>HisTrackMap: Global Vectorized High-Definition Map Construction via History Map Tracking</title>
-
-  <!-- Global site tag (gtag.js) - Google Analytics -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-PYVRSFMDRL"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-
-    function gtag() {
-      dataLayer.push(arguments);
-    }
-
-    gtag('js', new Date());
-
-    gtag('config', 'G-PYVRSFMDRL');
-  </script>
-
-  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
-        rel="stylesheet">
-
-  <link rel="stylesheet" href="./static/css/bulma.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-carousel.min.css">
-  <link rel="stylesheet" href="./static/css/bulma-slider.min.css">
-  <link rel="stylesheet" href="./static/css/fontawesome.all.min.css">
-  <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
-  <link rel="stylesheet" href="./static/css/index.css">
-  <link rel="icon" href="./static/images/IconParkSolidMapRoadTwo.svg">
-
-  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-  <script defer src="./static/js/fontawesome.all.min.js"></script>
-  <script src="./static/js/bulma-carousel.min.js"></script>
-  <script src="./static/js/bulma-slider.min.js"></script>
-  <script src="./static/js/index.js"></script>
+  <meta name="theme-color" content="#ffffff">
+  <title>HisTrackMap — Global Vectorized High-Definition Map Construction with Explicit History Tracking</title>
+  <meta name="description" content="How HisTrackMap tracks road boundaries, lane dividers and crossings from surround-view cameras to build a consistent vector HD map. Explore the method, scene replays and evaluation on nuScenes and Argoverse 2.">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="assets/map.js"></script>
+  <script defer src="assets/page.js"></script>
 </head>
 <body>
-
-<nav class="navbar" role="navigation" aria-label="main navigation">
-  <div class="navbar-brand">
-    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
-      <span aria-hidden="true"></span>
-      <span aria-hidden="true"></span>
-      <span aria-hidden="true"></span>
-    </a>
-  </div>
-  <div class="navbar-menu">
-    <div class="navbar-start" style="flex-grow: 1; justify-content: center;">
-      <a class="navbar-item">
-      <span class="icon">
-          <i class="fas fa-home"></i>
-      </span>
-      </a>
-
-      
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6.5 4.8a1.3 1.3 0 0 1 2-1.1l11 7.1a1.45 1.45 0 0 1 0 2.4l-11 7.1a1.3 1.3 0 0 1-2-1.1Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8.5 5v14m7-14v14" stroke-width="4"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></symbol>
+    <symbol id="global" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.25"/><ellipse cx="12" cy="12" rx="4.3" ry="9.25"/><path d="M3 12h18"/></symbol>
+  </svg>
+  <header class="top">
+    <div class="wrap nav-bar">
+      <a class="brand" href="#overview"><img width="36" height="36" src="assets/mark.svg" alt="">HisTrackMap</a>
+      <nav id="navigation" aria-label="Main navigation" data-label-zh="主导航">
+        <a href="#overview" aria-current="location" data-zh="概览">Overview</a>
+        <a href="#demos" data-zh="演示">Demos</a>
+        <a href="#method" data-zh="方法">Method</a>
+        <a href="#results" data-zh="实验结果">Results</a>
+      </nav>
+      <button id="language" type="button"><svg class="ico"><use href="#global"/></svg><span lang="zh-CN">中文</span></button>
+      <button class="icon-btn" id="menu" aria-controls="navigation" aria-expanded="false" aria-label="Menu" data-label-zh="菜单">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
     </div>
-
-  </div>
-</nav>
-
-
-<section class="hero">
-  <div class="hero-body">
-    <div class="container is-max-desktop">
-      <div class="columns is-centered">
-        <div class="column has-text-centered">
-          <h1 class="title is-1 publication-title">HisTrackMap: Global Vectorized High-Definition Map Construction via History Map Tracking</h1>
-          <div class="is-size-5 publication-authors">
-            <span class="author-block">
-              Jing Yang<sup>1,*</sup>,</span>
-            <span class="author-block">
-              Sen Yang<sup>2,*</sup>,</span>
-            <span class="author-block">
-              Xiao Tan<sup>2</sup>,
-            </span>
-            <span class="author-block">
-              Hanli Wang<sup>1,✉</sup>
-            </span>
-           
+  </header>
+  <main>
+    <section class="hero" id="overview">
+      <div class="wrap hero-grid">
+        <div class="intro">
+          <h1>HisTrack<span>Map</span></h1>
+          <p class="subtitle" data-zh="基于显式历史跟踪的&#10;全局矢量化高精地图构建">Global Vectorized High‑Definition Map Construction with Explicit History Tracking</p>
+          <div class="authors">
+            <span>Jing Yang<sup>1</sup></span><span>Sen Yang<sup>2</sup></span><span>Xiao Tan<sup>2</sup></span>
+            <span>Jingdong Wang<sup>2</sup></span><span>Hanli Wang<sup>1,*</sup></span>
           </div>
-
-          <div class="is-size-5 publication-authors">
-            <span class="author-block"><sup>1</sup>Tongji University</span>
-            <span class="author-block"><sup>2</sup>Baidu Inc.</span>
-            <p></p>
-            <span class="author-block"><sup>*</sup>Equal Contributions.</span>
-            <span class="author-block"><sup>✉</sup>Corresponding Authors.</span>
-          </div>
-
-          <div class="column has-text-centered">
-            <div class="publication-links">
-              <!-- PDF Link. -->
-              <span class="link-block">
-                <a href="https://arxiv.org/abs/2503.07168"
-                   class="external-link button is-normal is-rounded is-dark">
-                  <span class="icon">
-                      <i class="ai ai-arxiv"></i>
-                  </span>
-                  <span>arXiv</span>
-                </a>
-              </span>
-              
-    
-
+          <div class="affiliations"><span><sup>1</sup><span data-zh="同济大学">Tongji University</span></span><span><sup>2</sup><span data-zh="百度">Baidu Inc.</span></span></div>
+          <p class="credit" data-zh="* 通讯作者">* Corresponding author</p>
+          <div class="actions">
+            <a class="btn primary" href="#demos"><svg class="ico"><use href="#play"/></svg><span data-zh="观看演示">View demos</span></a>
+            <a class="btn secondary" href="#method"><span data-zh="了解方法">How it works</span><svg class="ico"><use href="#arrow"/></svg></a>
           </div>
         </div>
+        <figure class="map">
+          <div class="scene" role="img" aria-label="Illustration of a vehicle tracking vector map elements through an intersection" data-label-zh="示意图展示车辆行经路口时跟踪的矢量地图元素">
+            <div id="city"></div>
+            <img class="car" src="assets/car.svg" alt="">
+          </div>
+          <figcaption class="legend" role="group" aria-label="Toggle illustration layers" data-label-zh="显示或隐藏示意图中的图层">
+            <button type="button" data-layer="divider" aria-pressed="true"><i class="key divider"></i><span data-zh="车道分隔线">Lane divider</span></button>
+            <button type="button" data-layer="boundary" aria-pressed="true"><i class="key boundary"></i><span data-zh="道路边界">Road boundary</span></button>
+            <button type="button" data-layer="crossing" aria-pressed="true"><i class="key crossing"></i><span data-zh="人行横道">Crossing</span></button>
+          </figcaption>
+        </figure>
       </div>
-    </div>
-  </div>
-</section>
+    </section>
 
-
-
-
-
-<section class="section">
-  <div class="container is-max-desktop">
-    <!-- Abstract. -->
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">Abstract</h2>
-        <div class="content has-text-justified">
-          <p>
-          As an essential component of autonomous driving systems, high-definition (HD) maps provide rich and precise environmental information for auto-driving scenarios; however, existing methods, which primarily rely on query-based detection frameworks to directly model map elements or implicitly propagate queries over time, often struggle to maintain consistent temporal perception outcomes. 
-These inconsistencies pose significant challenges to the stability and reliability of real-world autonomous driving and map data collection systems. 
-          </p>
-          <p>
-            To address this limitation, we propose a novel end-to-end tracking framework for global map construction by temporally tracking map elements' historical trajectories.
-          </p>
-          <p>
-            Firstly, instance-level historical rasterization map representation is designed to explicitly store previous perception results, which can control and maintain different global instances' history information in a fine-grained way.
-Secondly, we introduce a Map-Trajectory Prior Fusion module within this tracking framework, leveraging historical priors for tracked instances to improve temporal smoothness and continuity.
-Thirdly, we propose a global perspective metric to evaluate the quality of temporal geometry construction in HD maps, filling the gap in current metrics for assessing global geometric perception results.
-Substantial experiments on the nuScenes and Argoverse2 datasets demonstrate that the proposed method outperforms state-of-the-art (SOTA) methods in both single-frame and temporal metrics.
-          </p>
+    <section id="demos" class="section wrap">
+      <div class="section-top">
+        <div>
+          <p class="kicker" data-zh="场景演示">Demos</p>
+          <h2 data-zh="跟踪与地图重建">Tracking in motion</h2>
+        </div>
+        <div class="segments" id="demo-types" role="group" aria-label="Demo type" data-label-zh="演示类型">
+          <button aria-pressed="true" data-zh="历史跟踪">Track history</button>
+          <button aria-pressed="false" data-zh="地图重建">Reconstruction</button>
+          <button aria-pressed="false" data-zh="方法对比">Comparison</button>
+          <button aria-pressed="false" data-zh="全局地图">Global maps</button>
         </div>
       </div>
-    </div>
-    <!--/ Abstract. -->
-
-    <!-- Paper video. -->
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">FrameWork</h2>
-        <img src="static/videos/HisTMap-fig2-1.png" class="interpolation-image">
-        <p>
-          Initialization at timestamp 0 and tracking at T and T+1 are illustrated.
-          Track queries associate map elements and construct temporal relationships through the history maps under the tracking paradigm.
-        </p>
+      <div class="viewer">
+        <div class="viewer-bar">
+          <div id="scenes" role="group" aria-label="Choose a scene" data-label-zh="选择场景">
+            <button aria-pressed="true">Rain · 0637</button><button aria-pressed="false">Night · 1069</button>
+          </div>
+          <span class="dataset">nuScenes</span>
+        </div>
+        <div id="visual">
+          <button class="still zoom" aria-label="Enlarge the camera views and scene map" data-label-zh="放大相机画面和场景地图">
+            <span class="camera"><img alt="" loading="lazy"></span>
+            <span class="scene-map"><img alt="" loading="lazy"></span>
+            <span class="badge"></span>
+            <span class="expand"><svg class="ico"><use href="#expand"/></svg></span>
+          </button>
+          <div id="player">
+            <video muted playsinline loop preload="metadata" aria-label="Track history" poster="assets/media/track-0637.jpg"></video>
+            <div class="controls">
+              <button id="playback" class="icon-btn" aria-label="Play"><svg class="ico"><use href="#play"/></svg></button>
+              <input type="range" value="0" min="0" max="1000" aria-label="Playback position" data-label-zh="播放进度">
+              <output>0:00 / 0:06</output>
+              <button id="full" class="icon-btn" aria-label="Fullscreen"><svg class="ico"><use href="#expand"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div id="compare-map" hidden>
+          <div class="map-head">
+            <span data-zh="真实标注">Ground truth</span>
+            <button class="zoom" aria-label="Show the complete map and overlay" data-label-zh="查看完整地图和叠加图">
+              <img alt="">
+              <svg class="ico"><use href="#expand"/></svg>
+            </button>
+            <span data-zh="融合预测">Merged prediction</span>
+          </div>
+          <div class="wipe">
+            <div class="panel prediction"><img alt=""></div>
+            <div class="panel truth"><img alt=""></div>
+            <div class="grip"><svg viewBox="0 0 24 24" class="ico"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></svg></div>
+            <input type="range" value="50" min="0" max="100" aria-label="Percentage of ground truth visible" data-label-zh="真实标注的显示百分比">
+          </div>
+        </div>
+        <p id="demo-note" aria-live="polite"></p>
       </div>
-      
-    </div>
-    <div class="columns is-centered has-text-centered">
-      <div class="column is-four-fifths">
-        <h2 class="title is-3">Map-Trajectory Prior Fusion</h2>
-        <img src="static/videos/HisTMap-fig3-1.png" class="interpolation-image" style="max-width: 50%; height: auto;">
-        <p>
-          The Map-Trajectory Prior Fusion is designed to integrate historical map trajectory information into track queries, enhancing temporal prior utilization and perceptual consistency.
-        </p>
-      </div>
-    </div>
-    <!--/ Paper video. -->
-  </div>
-</section>
+    </section>
 
-<section class="section">
-  <div class="container is-max-desktop">
-    <h2 class="title is-3">Example reconstruction results</h2>
-    <!-- Animation. -->
-    <div class="video-grid">
-      <div class="video-item">
-        <video id="replay-video" controls muted preload playsinline autoplay loop controlsList="nodownload">
-          <source src="./static/videos/project-viz5.mp4" type="video/mp4">
-        </video>
-      </div>
-      <div class="video-item">
-        <video id="replay-video" controls muted preload playsinline autoplay loop>
-          <source src="./static/videos/project-viz6.mp4" type="video/mp4">
-        </video>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-
-<section class="section">
-  <div class="container is-max-desktop">
-    <h2 class="title is-3">Comparisons with baselines</h2>
-    <!-- Animation. -->
-    <div class="video-grid">
-      <div class="video-item">
-        <video id="replay-video" controls muted preload playsinline autoplay loop controlsList="nodownload">
-          <source src="./static/videos/project-viz1.mp4" type="video/mp4">
-        </video>
-      </div>
-      <div class="video-item">
-        <video id="replay-video" controls muted preload playsinline autoplay loop>
-          <source src="./static/videos/project-viz2.mp4" type="video/mp4">
-        </video>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-
-<section class="section" id="BibTeX">
-  <div class="container is-max-desktop content">
-    <h2 class="title">BibTeX</h2>
-    <pre><code>@misc{yang2025histrackmapglobalvectorizedhighdefinition,
-      title={HisTrackMap: Global Vectorized High-Definition Map Construction via History Map Tracking}, 
-      author={Jing Yang and Sen Yang and Xiao Tan and Hanli Wang},
-      year={2025},
-      eprint={2503.07168},
-      archivePrefix={arXiv},
-      primaryClass={cs.CV},
-      url={https://arxiv.org/abs/2503.07168}, 
-}
-    </code></pre>
-  </div>
-</section>
-
-
-<footer class="footer">
-  <div class="container">
-    <div class="content has-text-centered">
-    </div>
-    <div class="columns is-centered">
-      <div class="column is-8">
-        <div class="content">
-          <p>
-            This website is licensed under a <a rel="license"
-                                                href="http://creativecommons.org/licenses/by-sa/4.0/">Creative
-            Commons Attribution-ShareAlike 4.0 International License</a>.
-          </p>
-          <p>
-            This means you are free to borrow the <a
-              href="https://github.com/nerfies/nerfies.github.io">source code</a> of this website,
-            we just ask that you link back to this page in the footer.
-            Please remember to remove the analytics code included in the header of the website which
-            you do not want on your website.
-          </p>
+    <section class="section tint" id="method">
+      <div class="wrap">
+        <p class="kicker" data-zh="方法">Method</p>
+        <h2 data-zh="从局部观测到全局地图">From local views to a global map</h2>
+        <p class="lead" data-zh="车辆驶过路口时，遮挡可能让一条车道线在某几帧里消失。HisTrackMap 为每个地图元素保存独立的几何历史，利用它在下一帧找到同一条线，并将多帧观测拼成一张全局矢量地图。">A lane divider can disappear behind a truck for several frames. HisTrackMap stores the shape of each map element separately. That history helps the model find the same divider again and connect observations across a drive.</p>
+        <div class="method-grid">
+          <div class="steps">
+            <div class="step">
+              <h3><button aria-expanded="true" aria-controls="details-1" data-figure="pipeline.jpg"><span data-zh="检测与跟踪">Detection and tracking</span><svg class="ico"><use href="#plus"/></svg></button></h3>
+              <p id="details-1" data-zh="编码器将多路相机图像转换为鸟瞰特征。解码器用检测查询发现新元素，同时用上一帧传来的跟踪查询更新已有元素。">The encoder combines surround-view images into a bird’s-eye view. The decoder uses detection queries to find new elements and track queries from the previous frame to update existing ones.</p>
+            </div>
+            <div class="step">
+              <h3><button aria-expanded="false" aria-controls="details-2" data-figure="history.jpg"><span data-zh="实例级历史地图">Instance-level history</span><svg class="ico"><use href="#plus"/></svg></button></h3>
+              <p id="details-2" hidden data-zh="每条车道分隔线、每段道路边界和每处人行横道都有独立的栅格图。车辆移动后，系统将各个栅格图对齐到新的车体坐标系，保留相邻元素各自的身份。">Every divider, boundary and crossing has its own raster map. As the vehicle moves, the system aligns each map with the new vehicle pose, keeping neighboring elements distinct.</p>
+            </div>
+            <div class="step">
+              <h3><button aria-expanded="false" aria-controls="details-3" data-figure="update.png"><span data-zh="可靠地图更新（RMU）">Reliable Map Update (RMU)</span><svg class="ico"><use href="#plus"/></svg></button></h3>
+              <p id="details-3" hidden data-zh="RMU 用逐像素卡尔曼滤波融合历史和当前观测。当前检测置信度低时，更多地保留历史。历史位置不确定时，赋予新观测更高权重。图中展示同一条分隔线在第 15 至 20 帧的更新。">A pixel-wise Kalman filter gives uncertain detections less weight. Where the stored geometry is uncertain, a clear new observation has more influence. The figure follows one divider from frame 15 to frame 20.</p>
+            </div>
+            <div class="step">
+              <h3><button aria-expanded="false" aria-controls="details-4" data-figure="prior.jpg"><span data-zh="地图轨迹先验（MTP）">Map-Trajectory Prior (MTP)</span><svg class="ico"><use href="#plus"/></svg></button></h3>
+              <p id="details-4" hidden data-zh="模型沿着每个实例的历史形状，在鸟瞰图和相机视角中采样特征，再把这些特征和类别信息融入跟踪查询，帮助模型在新一帧定位同一元素。">The model samples features along each stored shape in both bird’s-eye and camera views. It combines these features with the element’s class to guide the track query in the next frame.</p>
+            </div>
+          </div>
+          <figure class="method-figure">
+            <button class="zoom" aria-label="Enlarge method figure" data-label-zh="放大方法图">
+              <img src="assets/figures/pipeline.jpg" alt="Detection and tracking across three frames" loading="lazy">
+              <span class="expand"><svg class="ico"><use href="#expand"/></svg></span>
+            </button>
+            <figcaption aria-live="polite"></figcaption>
+          </figure>
         </div>
       </div>
-    </div>
-  </div>
-</footer>
+    </section>
 
+    <section class="section wrap" id="results">
+      <div class="section-top">
+        <div>
+          <p class="kicker" data-zh="实验结果">Results</p>
+          <h2 data-zh="定量对比">Benchmark results</h2>
+        </div>
+        <div class="segments" id="protocol" role="group" aria-label="Evaluation setting" data-label-zh="评测设置">
+          <button aria-pressed="true" data-zh="标准训练">Standard</button>
+          <button aria-pressed="false" data-zh="延长训练">Extended</button>
+          <button aria-pressed="false" data-zh="地理无重叠">Non-overlapping</button>
+        </div>
+      </div>
+      <p id="protocol-text" class="lead" aria-live="polite"></p>
+      <div class="tables"></div>
+      <p class="footnote" data-zh="各指标均为越高越好。mAP 衡量单帧精度，C-mAP 衡量跨帧一致性。GAP 对整段实例进行匹配，G-mAP 按几何长度评估全局地图。">Higher is better. mAP measures per-frame accuracy and C-mAP measures temporal consistency. GAP matches whole instances, while G-mAP measures global geometry by length.</p>
+      <div class="metric">
+        <div>
+          <h3 data-zh="按长度匹配的 G-mAP">Length-level G-mAP</h3>
+          <p data-zh="同一段道路边界可能被评测区域切成几段。以场景 0139 为例，在 1 米阈值下，整段匹配没有匹配到三个片段中的任何一段，但按长度统计，预测覆盖了 82% 的标注边界。">A scene boundary can split one road edge into several pieces. In scene 0139, whole-instance matching found no match for any of the three pieces at a 1 m threshold. Length matching showed that the prediction covered 82% of the annotated edge.</p>
+          <p data-zh="G-mAP 将曲线划分为不超过 0.25 米的小段，按预测置信度从高到低匹配。每米标注最多记一次，重复覆盖和超出标注的预测长度计为误检。">G-mAP divides curves into segments of at most 0.25 m and matches predictions in confidence order. Each meter of ground truth earns credit once. Duplicate and excess lengths count as false positives.</p>
+        </div>
+        <button class="zoom" aria-label="Enlarge the G-mAP comparison" data-label-zh="放大 G-mAP 对比图">
+          <img src="assets/figures/matching.jpg" alt="GAP and length-level G-mAP on scenes 0139 and 0571" data-alt-zh="场景 0139 和 0571 中的 GAP 和按长度匹配的 G-mAP" loading="lazy">
+          <span class="expand"><svg class="ico"><use href="#expand"/></svg></span>
+        </button>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="#overview"><img src="assets/mark.svg" width="28" height="28" alt="">HisTrackMap</a>
+      <small data-zh="同济大学 · 百度">Tongji University &nbsp; · &nbsp; Baidu Inc.</small>
+      <a class="back" href="#overview"><span data-zh="回到顶部">Back to top</span><svg class="ico"><use href="#arrow"/></svg></a>
+    </div>
+  </footer>
+  <dialog id="lightbox" aria-label="Figure viewer" data-label-zh="图片查看">
+    <div class="tools"><span></span><button id="scale" class="icon-btn" aria-label="Zoom in"><svg class="ico"><use href="#plus"/></svg></button>
+      <button id="dismiss" class="icon-btn" aria-label="Close" data-label-zh="关闭"><svg class="ico"><use href="#close"/></svg></button></div>
+    <div class="zoom-area"><img alt=""></div>
+  </dialog>
 </body>
 </html>

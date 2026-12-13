@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 138" fill="none">
+  <defs>
+    <linearGradient id="body" x1=".22" y1="0" x2=".58" y2="1">
+      <stop stop-color="white"/><stop offset=".49" stop-color="#f7fbff"/><stop offset=".64" stop-color="#d3def1"/><stop offset=".95" stop-color="#f5fcff"/>
+    </linearGradient>
+    <linearGradient id="side" x1=".36" y1=".25" x2=".69" y2=".82">
+      <stop stop-color="#f3f8ff"/><stop offset=".35" stop-color="#b4cae2"/><stop offset=".73" stop-color="#899fbc"/><stop offset="1" stop-color="#bdd2e5"/>
+    </linearGradient>
+    <linearGradient id="glass" x1=".33" y1=".05" x2=".67" y2=".9">
+      <stop stop-color="#445d85"/><stop offset=".37" stop-color="#1c3355"/><stop offset="1" stop-color="#071733"/>
+    </linearGradient>
+    <linearGradient id="back" x2="1" y2=".9">
+      <stop stop-color="#a6bcd9"/><stop offset=".24" stop-color="#fff"/><stop offset=".84" stop-color="#e3eaf6"/><stop offset="1" stop-color="#879cb7"/>
+    </linearGradient>
+    <radialGradient id="tire">
+      <stop offset=".18" stop-color="#4b6075"/><stop offset=".38" stop-color="#ced9e9"/><stop offset=".47" stop-color="#445871"/><stop offset=".54" stop-color="#92a5c1"/><stop offset=".65" stop-color="#1c263d"/><stop offset="1" stop-color="#0e1729"/>
+    </radialGradient>
+    <filter id="blur" x="-40%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
+    <g id="wheel" transform="skewY(-25)">
+      <ellipse rx="7.7" ry="10" cx="-2.7" fill="#101a2c"/>
+      <ellipse rx="7.2" ry="9.8" fill="url(#tire)"/>
+      <path d="M0 -5.4V5.4M-3.7 -1.9 3.7 1.9M-3 3.4 3 -3.4" stroke="#c8d7e3" stroke-width="1.1"/>
+      <ellipse rx="1.4" ry="2" fill="#354759"/>
+    </g>
+  </defs>
+  <path d="M24 92 119 40 158 64 63 116Z" fill="#2358a5" opacity=".39" filter="url(#blur)"/>
+  <path d="M30 88 119 43 154 61 62 107Z" fill="#223c6a" opacity=".64" filter="url(#blur)"/>
+  <use href="#wheel" x="47" y="78"/>
+  <path d="M32 80 125 41 149 57 145 64 65 105 35 90Z" fill="#0c203b"/>
+  <path d="M30 73Q30 69 38 64L47 59 64 42Q69 38 74 36L95 25C100 22 107 22 116 25L124 26Q136 27 148 39Q153 44 152 51L151 56 66 99 32 84Z" fill="url(#body)" stroke="#8da9c5" stroke-width=".75"/>
+  <path d="M63 86 70 77 111 52 143 39 148 40Q155 44 151 59L145 63C146 49 129 53 128 73L88 94C89 78 72 82 70 101L61 102Z" fill="url(#side)"/>
+  <path d="M61 78 73 69 117 46 134 39 150 42Q139 44 127 50L80 75 66 85Z" fill="white" opacity=".88"/>
+  <path d="M94 27 103 25Q110 24 119 27Q128 31 134 40L123 45Z" fill="url(#glass)"/>
+  <path d="M75 42Q92 42 104 55L120 46Q116 37 95 29Z" fill="url(#glass)"/>
+  <path d="M73 44Q91 43 101 56L68 73Q57 63 44 60Z" fill="url(#glass)"/>
+  <path d="M70 45Q79 46 86 49L58 64Q54 61 48 60Z" fill="#738aaa" opacity=".25"/>
+  <path d="M41 61 69 43Q72 41 75 41 91 41 104 55L71 73 68 73 99 55C91 48 81 44 72 45L46 61Z" fill="#fafcff"/>
+  <path d="M94 29Q112 34 122 46L120 48Q107 35 92 31Z" fill="white"/>
+  <path d="M73 72 103 54Q116 46 126 45L85 69Z" fill="#081934"/>
+  <path d="M75 73Q88 56 103 53L119 46 126 46 84 69Z" fill="url(#glass)"/>
+  <path d="M97 56 99 63M116 48 119 53" stroke="#d9e3ec" stroke-width="1.1"/>
+  <path d="M90 69 117 54M91 86 128 67M99 63 102 78 101 81M119 54 122 67 121 71" stroke="#6d839d" stroke-width=".65"/>
+  <path d="M91 70 96 67M108 61 113 58" stroke="#596e89" stroke-width="1.2"/>
+  <path d="M90 91 126 72" stroke="#e1edfd" stroke-width="1.6"/>
+  <path d="M120 53Q126 47 129 52L125 55Z" fill="#e4edfa" stroke="#7890a9" stroke-width=".65"/>
+  <path d="M144 46 151 43 151 46 145 49Z" fill="#f8ffff"/>
+  <path d="M32 70Q46 68 62 84L67 82 66 99Q63 105 54 102L33 90Q29 87 30 75Z" fill="url(#back)"/>
+  <path d="M32 68Q49 69 64 82L70 80" stroke="#bdd1e5" stroke-width="1.2"/>
+  <path d="M31 72 42 77 56 86 72 81 67 89 57 91 34 79Z" fill="#17283c"/>
+  <path d="M32 74 38 77 40 81 33 77ZM52 86 60 88 70 84 67 88 58 90Z" fill="#ff483e"/>
+  <path d="M33 84 55 97Q61 99 68 96L66 101Q61 106 52 101L34 90Z" fill="#536782"/>
+  <path d="M41 84 51 89 51 93 41 88Z" fill="#6890ba"/>
+  <use href="#wheel" x="79.5" y="95"/>
+  <use href="#wheel" x="137" y="65"/>
+</svg>
